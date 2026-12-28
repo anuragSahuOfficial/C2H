@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { UPLOAD_STATUS } from '../constants/uploadConfig'
 import { uploadResumeToS3 } from '../services/s3UploadService'
 import { validateResumeFile } from '../utils'
@@ -16,26 +16,36 @@ export function useResumeUpload() {
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState(UPLOAD_STATUS.IDLE)
   const [uploadResult, setUploadResult] = useState(null)
+  const abortControllerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort()
+    }
+  }, [])
 
   const updateCandidate = useCallback((field, value) => {
     setCandidate((prev) => ({ ...prev, [field]: value }))
     setError((prev) => (prev ? '' : prev))
   }, [])
 
-  const selectFile = useCallback((file) => {
-    if (!file) return
-    const validation = validateResumeFile(file)
-    if (!validation.valid) {
-      setError(validation.error)
-      return
-    }
-    setSelectedFile(file)
-    setError('')
-    setProgress(0)
-    if (status === UPLOAD_STATUS.ERROR) {
-      setStatus(UPLOAD_STATUS.IDLE)
-    }
-  }, [status])
+  const selectFile = useCallback(
+    (file) => {
+      if (!file) return
+      const validation = validateResumeFile(file)
+      if (!validation.valid) {
+        setError(validation.error)
+        return
+      }
+      setSelectedFile(file)
+      setError('')
+      setProgress(0)
+      if (status === UPLOAD_STATUS.ERROR) {
+        setStatus(UPLOAD_STATUS.IDLE)
+      }
+    },
+    [status],
+  )
 
   const removeFile = useCallback(() => {
     setSelectedFile(null)
@@ -64,6 +74,10 @@ export function useResumeUpload() {
       return
     }
 
+    abortControllerRef.current?.abort()
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     setError('')
     setProgress(0)
     setStatus(UPLOAD_STATUS.UPLOADING)
@@ -77,21 +91,30 @@ export function useResumeUpload() {
           role: candidate.role.trim(),
         },
         onProgress: setProgress,
+        signal: controller.signal,
       })
+
+      if (controller.signal.aborted) return
 
       setUploadResult(result)
       setStatus(UPLOAD_STATUS.SUCCESS)
     } catch (uploadError) {
+      if (controller.signal.aborted) return
       setStatus(UPLOAD_STATUS.ERROR)
       setError(
         uploadError instanceof Error
           ? uploadError.message
           : 'Upload failed. Please try again.',
       )
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null
+      }
     }
   }, [candidate, selectedFile])
 
   const resetForm = useCallback(() => {
+    abortControllerRef.current?.abort()
     setCandidate(INITIAL_CANDIDATE)
     setSelectedFile(null)
     setError('')

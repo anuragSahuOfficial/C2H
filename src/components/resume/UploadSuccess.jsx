@@ -58,6 +58,14 @@ export function UploadSuccess({ result, onReset }) {
           <span className="summary-label">Size</span>
           <span className="summary-value">{formatFileSize(result.fileSize)}</span>
         </div>
+        {result.bucket && (
+          <div className="summary-row">
+            <span className="summary-label">S3 bucket</span>
+            <span className="summary-value">
+              <code className="summary-code">{result.bucket}</code>
+            </span>
+          </div>
+        )}
         <div className="summary-row">
           <span className="summary-label">
             {result.mode === 's3' ? 'S3 object key' : 'Preview S3 key'}
@@ -75,9 +83,10 @@ export function UploadSuccess({ result, onReset }) {
       {result.mode !== 's3' && (
         <div className="success-note">
           <Alert variant="info">
-            <strong>Demo mode:</strong> Connect your backend presigned S3 URL
-            endpoint and set <code>VITE_USE_REAL_S3=true</code> in{' '}
-            <code>.env</code> to store uploaded resumes directly in S3.
+            <strong>Demo mode:</strong> Copy <code>.env.example</code> to{' '}
+            <code>.env</code>, add your Cognito Identity Pool ID, bucket name,
+            and region, and set <code>VITE_USE_REAL_S3=true</code> to upload
+            directly to Amazon S3.
           </Alert>
         </div>
       )}

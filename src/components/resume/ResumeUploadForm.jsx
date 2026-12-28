@@ -1,4 +1,4 @@
-import { isS3Connected } from '../../services/s3UploadService'
+import { isS3Configured } from '../../services/s3UploadService'
 import { Alert } from '../common/Alert'
 import { Button } from '../common/Button'
 import { FileDropzone } from './FileDropzone'
@@ -114,7 +114,7 @@ export function ResumeUploadForm({
         <UploadProgress
           progress={progress}
           label={
-            isS3Connected
+            isS3Configured
               ? 'Uploading resume to S3...'
               : 'Simulating upload to S3...'
           }
@@ -146,9 +146,9 @@ export function ResumeUploadForm({
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
         <span>
-          {isS3Connected
-            ? 'Files are uploaded directly to Amazon S3 via presigned URL.'
-            : 'Preview mode active — ready to connect to your Amazon S3 bucket.'}
+          {isS3Configured
+            ? 'Uploaded directly to Amazon S3 via Cognito temporary credentials.'
+            : 'Preview mode active — add your Cognito & S3 settings in .env to go live.'}
         </span>
       </p>
     </form>

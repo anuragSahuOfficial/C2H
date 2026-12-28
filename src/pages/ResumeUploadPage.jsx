@@ -1,7 +1,7 @@
 import { ResumeUploadForm } from '../components/resume/ResumeUploadForm'
 import { UploadSuccess } from '../components/resume/UploadSuccess'
 import { useResumeUpload } from '../hooks/useResumeUpload'
-import { isS3Connected } from '../services/s3UploadService'
+import { isS3Configured, isS3Enabled } from '../services/s3UploadService'
 import './ResumeUploadPage.css'
 
 export function ResumeUploadPage() {
@@ -32,10 +32,22 @@ export function ResumeUploadPage() {
 
         <div className="status-pill" title="Storage connection status">
           <span
-            className={`status-dot ${isS3Connected ? 'status-dot-connected' : ''}`}
+            className={`status-dot ${
+              isS3Configured
+                ? 'status-dot-connected'
+                : isS3Enabled
+                  ? 'status-dot-warning'
+                  : ''
+            }`}
             aria-hidden="true"
           />
-          <span>{isS3Connected ? 'S3 Connected' : 'S3 Preview Mode'}</span>
+          <span>
+            {isS3Configured
+              ? 'S3 Connected'
+              : isS3Enabled
+                ? 'S3 Config Missing'
+                : 'S3 Preview Mode'}
+          </span>
         </div>
       </header>
 

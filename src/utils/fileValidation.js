@@ -26,7 +26,9 @@ export function validateResumeFile(file) {
   const isAllowedExtension =
     RESUME_UPLOAD_CONFIG.allowedExtensions.includes(extension)
   const isAllowedMime =
-    !file.type || RESUME_UPLOAD_CONFIG.allowedMimeTypes.includes(file.type)
+    !file.type ||
+    file.type === 'application/octet-stream' ||
+    RESUME_UPLOAD_CONFIG.allowedMimeTypes.includes(file.type)
 
   if (!isAllowedExtension || !isAllowedMime) {
     return {

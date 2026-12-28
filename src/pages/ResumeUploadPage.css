@@ -68,6 +68,10 @@
   background-color: #10b981;
 }
 
+.status-dot-warning {
+  background-color: #ef4444;
+}
+
 .page-main {
   flex: 1;
   display: flex;
