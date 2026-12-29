@@ -1,4 +1,10 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3'
 import { fromCognitoIdentityPool } from '@aws-sdk/credential-provider-cognito-identity'
 import { getFileExtension, sanitizeFileName } from '../utils'
 
@@ -64,12 +70,42 @@ function resolveContentType(file) {
   return MIME_BY_EXTENSION[ext] || 'application/octet-stream'
 }
 
-// Generate a unique S3 object key
-function buildObjectKey(fileName) {
-  const safeName = sanitizeFileName(fileName)
-  const folder = S3_PREFIX ? `${S3_PREFIX}/` : ''
+function normalizeRoleFolder(roleCategory = '') {
+  const clean = String(roleCategory || '').trim().toLowerCase()
+  if (clean === 'data' || clean === 'devops' || clean === 'developer') {
+    return clean
+  }
+  return ''
+}
 
-  return `${folder}${Date.now()}-${safeName}`
+// Generate a unique S3 object key organized by role folder
+function buildObjectKey(fileName, roleCategory = '') {
+  const safeName = sanitizeFileName(fileName)
+  const roleFolder = normalizeRoleFolder(roleCategory)
+  const parts = [S3_PREFIX, roleFolder].filter(Boolean)
+  const prefixPath = parts.length > 0 ? `${parts.join('/')}/` : ''
+
+  return `${prefixPath}${Date.now()}-${safeName}`
+}
+
+function decodeMetadataValue(value = '') {
+  if (!value) return ''
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+function extractRoleFolderFromKey(key = '') {
+  const lower = String(key || '').toLowerCase()
+  const match = lower.match(/(?:^|\/)(data|devops|developer)\//)
+  return match ? match[1] : null
+}
+
+function deriveFileNameFromKey(key = '') {
+  const base = String(key || '').split('/').pop() || 'resume.docx'
+  return base.replace(/^\d{10,}-/, '')
 }
 
 // Convert metadata values into supported ASCII format
@@ -139,6 +175,7 @@ function getS3Client() {
       region: AWS_REGION,
 
       requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
 
       credentials: fromCognitoIdentityPool({
         clientConfig: {
@@ -180,7 +217,7 @@ function simulateResumeUpload({
 
         resolve({
           mode: 'demo',
-          key: buildObjectKey(file.name),
+          key: buildObjectKey(file.name, candidate.roleCategory),
           fileName: file.name,
           fileSize: file.size,
           contentType: resolveContentType(file),
@@ -250,7 +287,7 @@ export async function uploadResumeToS3({
     )
   }
 
-  const key = buildObjectKey(file.name)
+  const key = buildObjectKey(file.name, candidate.roleCategory)
   const contentType = resolveContentType(file)
   const uploadedAt = new Date().toISOString()
 
@@ -266,6 +303,7 @@ export async function uploadResumeToS3({
   const metadata = {
     fullname: toAsciiMetadataValue(candidate.fullName),
     email: toAsciiMetadataValue(candidate.email),
+    rolecategory: normalizeRoleFolder(candidate.roleCategory) || 'developer',
     originalname: toAsciiMetadataValue(file.name),
     uploadedat: uploadedAt,
   }
@@ -313,6 +351,141 @@ export async function uploadResumeToS3({
     uploadedAt,
     candidate,
   }
+}
+
+export async function listResumesFromS3() {
+  if (!USE_REAL_S3) {
+    return []
+  }
+
+  const missing = getMissingS3EnvVars()
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required S3/Cognito environment variables in .env: ${missing.join(', ')}`,
+    )
+  }
+
+  const client = getS3Client()
+  const prefix = S3_PREFIX ? `${S3_PREFIX}/` : ''
+
+  try {
+    const listed = await client.send(
+      new ListObjectsV2Command({
+        Bucket: S3_BUCKET,
+        Prefix: prefix,
+      }),
+    )
+
+    const objects = (listed.Contents || []).filter(
+      (item) => item.Key && !item.Key.endsWith('/'),
+    )
+
+    const results = await Promise.all(
+      objects.map(async (item) => {
+        let meta
+        try {
+          const head = await client.send(
+            new HeadObjectCommand({
+              Bucket: S3_BUCKET,
+              Key: item.Key,
+            }),
+          )
+          meta = head.Metadata || {}
+        } catch {
+          // If HeadObject is blocked, still surface the resume file using its key/folder
+          meta = {}
+        }
+
+        const roleCategory =
+          normalizeRoleFolder(meta.rolecategory) ||
+          extractRoleFolderFromKey(item.Key) ||
+          'developer'
+
+        const fileName =
+          decodeMetadataValue(meta.originalname) ||
+          deriveFileNameFromKey(item.Key)
+
+        const fullName =
+          decodeMetadataValue(meta.fullname) ||
+          fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
+
+        const email = decodeMetadataValue(meta.email) || ''
+        const role = decodeMetadataValue(meta.role) || ''
+        const uploadedAt =
+          meta.uploadedat ||
+          (item.LastModified ? item.LastModified.toISOString() : new Date().toISOString())
+
+        return {
+          key: item.Key,
+          fileName,
+          fileSize: item.Size || 0,
+          fullName,
+          email,
+          roleCategory,
+          role,
+          uploadedAt,
+        }
+      }),
+    )
+
+    return results.sort(
+      (a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime(),
+    )
+  } catch (error) {
+    throw new Error(formatS3SyncError(error), { cause: error })
+  }
+}
+
+export async function downloadResumeFromS3(key, fileName) {
+  if (!USE_REAL_S3) {
+    throw new Error('Enable VITE_USE_REAL_S3=true in .env to download live resumes from S3.')
+  }
+
+  const missing = getMissingS3EnvVars()
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required S3/Cognito environment variables in .env: ${missing.join(', ')}`,
+    )
+  }
+
+  try {
+    const response = await getS3Client().send(
+      new GetObjectCommand({
+        Bucket: S3_BUCKET,
+        Key: key,
+      }),
+    )
+
+    const bytes = await response.Body.transformToByteArray()
+    const blob = new Blob([bytes], {
+      type: response.ContentType || 'application/octet-stream',
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName || deriveFileNameFromKey(key)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    throw new Error(formatS3SyncError(error), { cause: error })
+  }
+}
+
+function formatS3SyncError(error) {
+  const message = error?.message || ''
+  const name = error?.name || ''
+
+  if (name === 'AccessDenied' || message.includes('not authorized to perform')) {
+    return 'Permission denied by AWS. To sync/download resumes in Admin, the IAM role needs s3:ListBucket (on the bucket) and s3:GetObject (on resumes/*).'
+  }
+
+  if (name === 'TypeError' && message.toLowerCase().includes('failed to fetch')) {
+    return 'Could not reach S3 from the browser. Make sure S3 CORS AllowedMethods includes GET and HEAD and AllowedHeaders includes "*".'
+  }
+
+  return formatS3UploadError(error)
 }
 
 export const isS3Enabled = USE_REAL_S3

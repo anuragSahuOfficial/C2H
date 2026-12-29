@@ -1,3 +1,4 @@
+import { ROLE_OPTIONS } from '../../constants/uploadConfig'
 import { formatFileSize } from '../../utils'
 import { Alert } from '../common/Alert'
 import { Button } from '../common/Button'
@@ -44,9 +45,18 @@ export function UploadSuccess({ result, onReset }) {
           <span className="summary-label">Email</span>
           <span className="summary-value">{result.candidate.email}</span>
         </div>
+        {result.candidate.roleCategory && (
+          <div className="summary-row">
+            <span className="summary-label">Applied role</span>
+            <span className="summary-value">
+              {ROLE_OPTIONS.find((r) => r.value === result.candidate.roleCategory)?.label ||
+                result.candidate.roleCategory}
+            </span>
+          </div>
+        )}
         {result.candidate.role && (
           <div className="summary-row">
-            <span className="summary-label">Target role</span>
+            <span className="summary-label">Job title</span>
             <span className="summary-value">{result.candidate.role}</span>
           </div>
         )}

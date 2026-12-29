@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { appendUploadedCandidateToStore } from '../../admin/context/AdminDataContext'
 import { UPLOAD_STATUS } from '../constants/uploadConfig'
 import { uploadResumeToS3 } from '../services/s3UploadService'
 import { validateResumeFile } from '../utils'
@@ -6,6 +7,7 @@ import { validateResumeFile } from '../utils'
 const INITIAL_CANDIDATE = {
   fullName: '',
   email: '',
+  roleCategory: '',
   role: '',
 }
 
@@ -68,6 +70,11 @@ export function useResumeUpload() {
       return
     }
 
+    if (!candidate.roleCategory) {
+      setError('Please select the role you are applying for (Data, DevOps, or Developer).')
+      return
+    }
+
     const validation = validateResumeFile(selectedFile)
     if (!validation.valid) {
       setError(validation.error)
@@ -88,6 +95,7 @@ export function useResumeUpload() {
         candidate: {
           fullName: trimmedName,
           email: trimmedEmail,
+          roleCategory: candidate.roleCategory,
           role: candidate.role.trim(),
         },
         onProgress: setProgress,
@@ -96,6 +104,7 @@ export function useResumeUpload() {
 
       if (controller.signal.aborted) return
 
+      appendUploadedCandidateToStore(result)
       setUploadResult(result)
       setStatus(UPLOAD_STATUS.SUCCESS)
     } catch (uploadError) {

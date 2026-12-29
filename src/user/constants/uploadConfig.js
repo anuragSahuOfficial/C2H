@@ -1,3 +1,9 @@
+export const ROLE_OPTIONS = [
+  { value: 'data', label: 'Data' },
+  { value: 'devops', label: 'DevOps' },
+  { value: 'developer', label: 'Developer' },
+]
+
 export const RESUME_UPLOAD_CONFIG = {
   allowedExtensions: ['.doc', '.docx'],
   allowedMimeTypes: [

@@ -1,3 +1,4 @@
+import { ROLE_OPTIONS } from '../../constants/uploadConfig'
 import { isS3Configured } from '../../services/s3UploadService'
 import { Alert } from '../common/Alert'
 import { Button } from '../common/Button'
@@ -67,9 +68,34 @@ export function ResumeUploadForm({
           />
         </div>
 
-        <div className="field field-full">
+        <div className="field">
+          <label className="field-label" htmlFor="roleCategory">
+            Applying for role
+            <span className="field-required" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <select
+            id="roleCategory"
+            name="roleCategory"
+            className="field-input"
+            required
+            disabled={isUploading}
+            value={candidate.roleCategory}
+            onChange={(e) => onCandidateChange('roleCategory', e.target.value)}
+          >
+            <option value="">Select role...</option>
+            {ROLE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
           <label className="field-label" htmlFor="role">
-            Target role
+            Job title
             <span className="field-optional">(optional)</span>
           </label>
           <input
@@ -77,7 +103,7 @@ export function ResumeUploadForm({
             name="role"
             type="text"
             className="field-input"
-            placeholder="e.g. Frontend Engineer"
+            placeholder="e.g. Senior React Engineer"
             disabled={isUploading}
             value={candidate.role}
             onChange={(e) => onCandidateChange('role', e.target.value)}

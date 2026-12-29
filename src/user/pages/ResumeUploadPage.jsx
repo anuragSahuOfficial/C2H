@@ -4,7 +4,7 @@ import { useResumeUpload } from '../hooks/useResumeUpload'
 import { isS3Configured, isS3Enabled } from '../services/s3UploadService'
 import './ResumeUploadPage.css'
 
-export function ResumeUploadPage() {
+export function ResumeUploadPage({ onOpenAdmin }) {
   const {
     candidate,
     selectedFile,
@@ -30,24 +30,44 @@ export function ResumeUploadPage() {
           <span className="brand-name">Resume Portal</span>
         </div>
 
-        <div className="status-pill" title="Storage connection status">
-          <span
-            className={`status-dot ${
-              isS3Configured
-                ? 'status-dot-connected'
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div className="status-pill" title="Storage connection status">
+            <span
+              className={`status-dot ${
+                isS3Configured
+                  ? 'status-dot-connected'
+                  : isS3Enabled
+                    ? 'status-dot-warning'
+                    : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              {isS3Configured
+                ? 'S3 Connected'
                 : isS3Enabled
-                  ? 'status-dot-warning'
-                  : ''
-            }`}
-            aria-hidden="true"
-          />
-          <span>
-            {isS3Configured
-              ? 'S3 Connected'
-              : isS3Enabled
-                ? 'S3 Config Missing'
-                : 'S3 Preview Mode'}
-          </span>
+                  ? 'S3 Config Missing'
+                  : 'S3 Preview Mode'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            style={{
+              padding: '6px 13px',
+              borderRadius: '9999px',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            Admin Portal →
+          </button>
         </div>
       </header>
 
