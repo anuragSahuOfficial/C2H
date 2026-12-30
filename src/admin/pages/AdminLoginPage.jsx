@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { PortalToggle } from '../../components/PortalToggle'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { DEMO_ACCOUNTS, useAdminAuth } from '../context/AuthContext'
 import { Icon } from '../components/AdminIcons'
 
-export function AdminLoginPage({ onBackToUpload }) {
+export function AdminLoginPage({ onBackToUpload, onSwitchPortal }) {
   const { login } = useAdminAuth()
   const [email, setEmail] = useState('admin@c2hportal.com')
   const [password, setPassword] = useState('Admin@123')
@@ -28,7 +30,7 @@ export function AdminLoginPage({ onBackToUpload }) {
     <div className="admin-login-page">
       <div className="admin-login-card">
         <div className="admin-login-left">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <div className="admin-brand-group">
               <span className="admin-brand-mark">C2H</span>
               <div>
@@ -36,13 +38,14 @@ export function AdminLoginPage({ onBackToUpload }) {
                 <div className="adm-card-sub">Internal Recruitment Operations</div>
               </div>
             </div>
-            <button
-              type="button"
-              className="adm-btn adm-btn-ghost adm-btn-sm"
-              onClick={onBackToUpload}
-            >
-              ← Upload Portal
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <PortalToggle
+                activePortal="admin"
+                onSwitch={onSwitchPortal || ((p) => p === 'upload' && onBackToUpload?.())}
+                compact
+              />
+              <ThemeToggle compact />
+            </div>
           </div>
 
           <div>

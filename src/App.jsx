@@ -1,9 +1,21 @@
 import { useEffect, useState } from 'react'
 import { AdminPortal } from './admin/pages/AdminPortal'
+import { OrganisationPortal } from './organisation/pages/OrganisationPortal'
 import { ResumeUploadPage } from './user/pages/ResumeUploadPage'
 
 function getRouteFromHash() {
-  return window.location.hash.startsWith('#/admin') ? 'admin' : 'upload'
+  const hash = window.location.hash.toLowerCase()
+  if (hash.startsWith('#/admin')) return 'admin'
+  if (hash.startsWith('#/organisation') || hash.startsWith('#/org') || hash.startsWith('#/client')) {
+    return 'organisation'
+  }
+  return 'upload'
+}
+
+function getHashForRoute(route) {
+  if (route === 'admin') return '#/admin'
+  if (route === 'organisation') return '#/organisation'
+  return '#/'
 }
 
 function App() {
@@ -16,15 +28,33 @@ function App() {
   }, [])
 
   const navigate = (nextRoute) => {
-    window.location.hash = nextRoute === 'admin' ? '#/admin' : '#/'
+    window.location.hash = getHashForRoute(nextRoute)
     setRoute(nextRoute)
   }
 
   if (route === 'admin') {
-    return <AdminPortal onBackToUpload={() => navigate('upload')} />
+    return (
+      <AdminPortal
+        onBackToUpload={() => navigate('upload')}
+        onSwitchPortal={navigate}
+      />
+    )
   }
 
-  return <ResumeUploadPage onOpenAdmin={() => navigate('admin')} />
+  if (route === 'organisation') {
+    return (
+      <OrganisationPortal
+        onSwitchPortal={navigate}
+      />
+    )
+  }
+
+  return (
+    <ResumeUploadPage
+      onOpenAdmin={() => navigate('admin')}
+      onSwitchPortal={navigate}
+    />
+  )
 }
 
 export default App

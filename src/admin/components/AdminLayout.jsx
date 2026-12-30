@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { useAdminData } from '../context/AdminDataContext'
 import { useAdminAuth } from '../context/AuthContext'
 import { Icon } from './AdminIcons'
@@ -37,8 +38,8 @@ const ALL_NAV_LABELS = NAV_SECTIONS.flatMap((s) => s.items).reduce((acc, item) =
   return acc
 }, {})
 
-export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, children }) {
-  const { user, logout } = useAdminAuth()
+export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, onSwitchPortal, children }) {
+  const { logout } = useAdminAuth()
   const { data, markAllNotificationsRead } = useAdminData()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -47,13 +48,6 @@ export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, chil
   const awaitingScreeningCount = data.candidates.filter(
     (c) => c.status === 'Awaiting Screening',
   ).length
-
-  const initials = (user?.name || 'AD')
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
 
   const handleSelect = (id) => {
     onNavigate(id)
@@ -108,6 +102,16 @@ export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, chil
           <button
             type="button"
             className="admin-nav-item"
+            onClick={() => onSwitchPortal?.('organisation')}
+          >
+            <span className="admin-nav-item-left">
+              <Icon name="clients" size={16} />
+              <span>Organisation Portal</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="admin-nav-item"
             onClick={onOpenPublicPortal}
           >
             <span className="admin-nav-item-left">
@@ -140,7 +144,8 @@ export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, chil
             </div>
           </div>
 
-          <div className="admin-topbar-right">
+          <div className="admin-topbar-right" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <ThemeToggle compact />
             <div className="admin-notif-wrap">
               <button
                 type="button"
@@ -185,14 +190,6 @@ export function AdminLayout({ activeModule, onNavigate, onOpenPublicPortal, chil
                   </div>
                 </div>
               )}
-            </div>
-
-            <div className="admin-user-pill">
-              <span className="admin-avatar">{initials}</span>
-              <div>
-                <div className="admin-user-name">{user?.name}</div>
-                <div className="admin-user-role">{user?.role}</div>
-              </div>
             </div>
           </div>
         </header>

@@ -31,7 +31,7 @@ import {
 import { isS3Configured, listResumesFromS3 } from '../../user/services/s3UploadService'
 import { generateId } from '../utils/formatters'
 import { normalizeRoleCategory, ROLE_LABELS } from '../utils/roleBuckets'
-import { useAdminAuth } from './AuthContext'
+import { useOptionalAdminAuth } from './AuthContext'
 
 export const ADMIN_DATA_STORAGE_KEY = 'c2h_admin_data_v1'
 
@@ -179,8 +179,8 @@ export function appendUploadedCandidateToStore(uploadResult) {
 
 const AdminDataContext = createContext(null)
 
-export function AdminDataProvider({ children }) {
-  const { user } = useAdminAuth()
+export function AdminDataProvider({ children, actorName: actorNameOverride }) {
+  const adminAuth = useOptionalAdminAuth()
   const [data, setData] = useState(() => loadPersistedState())
   const [toast, setToast] = useState(null)
   const [isSyncingS3, setIsSyncingS3] = useState(false)
@@ -203,7 +203,7 @@ export function AdminDataProvider({ children }) {
 
   const dismissToast = useCallback(() => setToast(null), [])
 
-  const actorName = user?.name || 'Admin'
+  const actorName = actorNameOverride || adminAuth?.user?.name || 'Admin'
 
   const withAudit = useCallback(
     (state, action, details, notificationTitle = null) => {

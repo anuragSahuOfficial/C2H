@@ -61,48 +61,46 @@
   --transition-normal: 220ms ease;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-page: #0b1120;
-    --bg-surface: #111827;
-    --bg-subtle: #1e293b;
-    --bg-hover: rgba(99, 102, 241, 0.14);
-    --bg-badge: rgba(99, 102, 241, 0.2);
+:root[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-hover: rgba(99, 102, 241, 0.14);
+  --bg-badge: rgba(99, 102, 241, 0.2);
 
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --text-on-accent: #ffffff;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-on-accent: #ffffff;
 
-    --border-default: #263244;
-    --border-strong: #3b4b63;
-    --border-focus: #818cf8;
+  --border-default: #263244;
+  --border-strong: #3b4b63;
+  --border-focus: #818cf8;
 
-    --accent: #6366f1;
-    --accent-hover: #818cf8;
-    --accent-soft: rgba(99, 102, 241, 0.14);
-    --accent-ring: rgba(129, 140, 248, 0.28);
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(129, 140, 248, 0.28);
 
-    --doc-badge-bg: rgba(59, 130, 246, 0.2);
-    --doc-badge-text: #93c5fd;
+  --doc-badge-bg: rgba(59, 130, 246, 0.2);
+  --doc-badge-text: #93c5fd;
 
-    --success-bg: rgba(16, 185, 129, 0.12);
-    --success-border: rgba(52, 211, 153, 0.35);
-    --success-text: #a7f3d0;
-    --success-icon: #34d399;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-border: rgba(52, 211, 153, 0.35);
+  --success-text: #a7f3d0;
+  --success-icon: #34d399;
 
-    --error-bg: rgba(239, 68, 68, 0.12);
-    --error-border: rgba(248, 113, 113, 0.35);
-    --error-text: #fecaca;
-    --error-icon: #f87171;
+  --error-bg: rgba(239, 68, 68, 0.12);
+  --error-border: rgba(248, 113, 113, 0.35);
+  --error-text: #fecaca;
+  --error-icon: #f87171;
 
-    --info-bg: rgba(59, 130, 246, 0.12);
-    --info-border: rgba(96, 165, 250, 0.35);
-    --info-text: #bfdbfe;
+  --info-bg: rgba(59, 130, 246, 0.12);
+  --info-border: rgba(96, 165, 250, 0.35);
+  --info-text: #bfdbfe;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-card:
-      0 24px 60px -20px rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(148, 163, 184, 0.08);
-  }
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card:
+    0 24px 60px -20px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(148, 163, 184, 0.08);
 }
