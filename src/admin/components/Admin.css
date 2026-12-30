@@ -18,16 +18,14 @@
   --admin-sidebar-width: 260px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --admin-sidebar-bg: #070b14;
-    --admin-sidebar-border: #1e293b;
-    --admin-warning-bg: rgba(245, 158, 11, 0.14);
-    --admin-warning-border: rgba(251, 191, 36, 0.35);
-    --admin-warning-text: #fde68a;
-    --admin-purple-bg: rgba(168, 85, 247, 0.18);
-    --admin-purple-text: #d8b4fe;
-  }
+:root[data-theme="dark"] {
+  --admin-sidebar-bg: #070b14;
+  --admin-sidebar-border: #1e293b;
+  --admin-warning-bg: rgba(245, 158, 11, 0.14);
+  --admin-warning-border: rgba(251, 191, 36, 0.35);
+  --admin-warning-text: #fde68a;
+  --admin-purple-bg: rgba(168, 85, 247, 0.18);
+  --admin-purple-text: #d8b4fe;
 }
 
 /* ---------- Shell & Layout ---------- */

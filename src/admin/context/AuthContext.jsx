@@ -96,3 +96,8 @@ export function useAdminAuth() {
   }
   return ctx
 }
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalAdminAuth() {
+  return useContext(AuthContext)
+}

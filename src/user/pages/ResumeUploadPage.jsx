@@ -1,10 +1,12 @@
+import { PortalToggle } from '../../components/PortalToggle'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { ResumeUploadForm } from '../components/resume/ResumeUploadForm'
 import { UploadSuccess } from '../components/resume/UploadSuccess'
 import { useResumeUpload } from '../hooks/useResumeUpload'
 import { isS3Configured, isS3Enabled } from '../services/s3UploadService'
 import './ResumeUploadPage.css'
 
-export function ResumeUploadPage({ onOpenAdmin }) {
+export function ResumeUploadPage({ onOpenAdmin, onSwitchPortal }) {
   const {
     candidate,
     selectedFile,
@@ -51,23 +53,12 @@ export function ResumeUploadPage({ onOpenAdmin }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            style={{
-              padding: '6px 13px',
-              borderRadius: '9999px',
-              border: '1px solid var(--border-strong)',
-              background: 'var(--bg-surface)',
-              color: 'var(--text-primary)',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              boxShadow: 'var(--shadow-sm)',
-            }}
-          >
-            Admin Portal →
-          </button>
+          <PortalToggle
+            activePortal="upload"
+            onSwitch={onSwitchPortal || ((p) => p === 'admin' && onOpenAdmin?.())}
+            compact
+          />
+          <ThemeToggle compact />
         </div>
       </header>
 

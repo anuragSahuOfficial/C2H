@@ -20,7 +20,7 @@ import { SettingsModule } from './modules/SettingsModule'
 import { SubmissionsModule } from './modules/SubmissionsModule'
 import { VendorsModule } from './modules/VendorsModule'
 
-function AdminShell({ onBackToUpload }) {
+function AdminShell({ onBackToUpload, onSwitchPortal }) {
   const { isAuthenticated } = useAdminAuth()
   const { toast, dismissToast, reloadFromStorage, syncResumesFromS3 } = useAdminData()
   const [activeModule, setActiveModule] = useState('dashboard')
@@ -40,7 +40,12 @@ function AdminShell({ onBackToUpload }) {
   }, [isAuthenticated, syncResumesFromS3])
 
   if (!isAuthenticated) {
-    return <AdminLoginPage onBackToUpload={onBackToUpload} />
+    return (
+      <AdminLoginPage
+        onBackToUpload={onBackToUpload}
+        onSwitchPortal={onSwitchPortal}
+      />
+    )
   }
 
   const handleNavigate = (moduleId, param = '') => {
@@ -97,6 +102,7 @@ function AdminShell({ onBackToUpload }) {
         activeModule={activeModule}
         onNavigate={handleNavigate}
         onOpenPublicPortal={onBackToUpload}
+        onSwitchPortal={onSwitchPortal}
       >
         {renderModule()}
       </AdminLayout>
@@ -105,11 +111,14 @@ function AdminShell({ onBackToUpload }) {
   )
 }
 
-export function AdminPortal({ onBackToUpload }) {
+export function AdminPortal({ onBackToUpload, onSwitchPortal }) {
   return (
     <AuthProvider>
       <AdminDataProvider>
-        <AdminShell onBackToUpload={onBackToUpload} />
+        <AdminShell
+          onBackToUpload={onBackToUpload}
+          onSwitchPortal={onSwitchPortal}
+        />
       </AdminDataProvider>
     </AuthProvider>
   )

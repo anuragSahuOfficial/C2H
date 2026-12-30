@@ -1,0 +1,191 @@
+/* ==========================================================================
+   C2H Client / Organisation Portal Styles
+   Extends Admin.css with the blue Client / Organisation identity from the flow
+   ========================================================================== */
+
+.org-shell {
+  --org-accent: #0284c7;
+  --org-accent-hover: #0369a1;
+  --org-sidebar-bg: #0c1f38;
+  --org-sidebar-border: #163256;
+  --org-sidebar-active: rgba(14, 165, 233, 0.22);
+}
+
+.org-shell .admin-sidebar {
+  background-color: var(--org-sidebar-bg);
+  border-right-color: var(--org-sidebar-border);
+}
+
+.org-shell .admin-sidebar-brand,
+.org-shell .admin-sidebar-footer {
+  border-color: var(--org-sidebar-border);
+}
+
+.org-shell .admin-nav-item.active {
+  background-color: var(--org-sidebar-active);
+}
+
+.org-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.org-shell .admin-avatar {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0284c7;
+}
+
+.org-shell .admin-nav-section-label {
+  color: #7da2c7;
+}
+
+.org-shell .admin-brand-sub {
+  color: #7da2c7;
+}
+
+.org-login-right {
+  background: linear-gradient(160deg, #0c2340 0%, #075985 100%) !important;
+}
+
+.org-workflow-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.org-step-card {
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    background-color 140ms ease;
+}
+
+.org-step-card:hover {
+  border-color: #0284c7;
+  background: rgba(2, 132, 199, 0.05);
+  transform: translateY(-1px);
+}
+
+.org-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.org-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.org-step-count {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.org-step-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.org-step-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.org-btn-primary {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+.org-btn-primary:hover:not(:disabled) {
+  background-color: #0369a1;
+}
+
+.org-permission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.org-permission-card {
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.org-info-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 132, 199, 0.28);
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--text-primary);
+  font-size: 12.5px;
+}
+
+:root[data-theme="dark"] .org-shell {
+  --org-sidebar-bg: #071324;
+  --org-sidebar-border: #163256;
+}
+
+:root[data-theme="dark"] .org-step-num {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+:root[data-theme="dark"] .org-shell .admin-avatar {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+@media (max-width: 1100px) {
+  .org-workflow-strip {
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .org-workflow-strip {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+}
