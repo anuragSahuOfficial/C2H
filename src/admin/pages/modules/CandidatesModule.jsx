@@ -5,7 +5,13 @@ import { useAdminData } from '../../context/AdminDataContext'
 import { useAdminAuth } from '../../context/AuthContext'
 import { formatDate, formatINR, generateId } from '../../utils/formatters'
 import { findDuplicateCandidates } from '../../utils/matchingEngine'
-import { getCandidateRoleBucket, ROLE_BADGE_TONES, ROLE_LABELS } from '../../utils/roleBuckets'
+import {
+  getCandidateRoleBucket,
+  getCandidateSubCategory,
+  ROLE_BADGE_TONES,
+  ROLE_LABELS,
+  ROLE_SUBCATEGORIES,
+} from '../../utils/roleBuckets'
 
 const EMPTY_CANDIDATE = {
   fullName: '',
@@ -24,10 +30,11 @@ const EMPTY_CANDIDATE = {
   resumeFileName: '',
 }
 
-export function CandidatesModule({ initialRoleFilter = 'All' }) {
+export function CandidatesModule({ initialRoleFilter = 'All', initialCategoryFilter = 'All' }) {
   const { data, updateCollection, notify, syncResumesFromS3, isSyncingS3 } = useAdminData()
   const { user } = useAdminAuth()
   const [roleFilter, setRoleFilter] = useState(initialRoleFilter)
+  const [categoryFilter, setCategoryFilter] = useState(initialCategoryFilter)
   const [search, setSearch] = useState('')
   const [skillFilter, setSkillFilter] = useState('')
   const [locationFilter, setLocationFilter] = useState('All')
@@ -55,6 +62,10 @@ export function CandidatesModule({ initialRoleFilter = 'All' }) {
     const q = search.toLowerCase()
     const bucket = getCandidateRoleBucket(c)
     const matchRole = roleFilter === 'All' || bucket === roleFilter
+    const matchCategory =
+      categoryFilter === 'All' ||
+      roleFilter === 'All' ||
+      getCandidateSubCategory(c, bucket) === categoryFilter
     const matchSearch =
       !q ||
       c.fullName.toLowerCase().includes(q) ||
@@ -74,7 +85,7 @@ export function CandidatesModule({ initialRoleFilter = 'All' }) {
     const matchNotice = !maxNotice || Number(c.noticePeriodDays) <= Number(maxNotice)
     const matchDup = !onlyDuplicates || duplicateInfo.duplicateIds.has(c.id)
 
-    return matchRole && matchSearch && matchSkill && matchLoc && matchExp && matchComp && matchAvail && matchNotice && matchDup
+    return matchRole && matchCategory && matchSearch && matchSkill && matchLoc && matchExp && matchComp && matchAvail && matchNotice && matchDup
   })
 
   const selectedCandidate = data.candidates.find((c) => c.id === selectedId) || null
@@ -189,7 +200,10 @@ export function CandidatesModule({ initialRoleFilter = 'All' }) {
 
       <Tabs
         active={roleFilter}
-        onChange={setRoleFilter}
+        onChange={(nextRole) => {
+          setRoleFilter(nextRole)
+          setCategoryFilter('All')
+        }}
         tabs={[
           { id: 'All', label: `All Roles (${data.candidates.length})` },
           { id: 'data', label: `Data (${roleCounts.data})` },
@@ -216,6 +230,20 @@ export function CandidatesModule({ initialRoleFilter = 'All' }) {
 
       <div className="adm-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div className="adm-toolbar">
+          {roleFilter !== 'All' && ROLE_SUBCATEGORIES[roleFilter] && (
+            <select
+              className="adm-select"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+            >
+              <option value="All">All {ROLE_LABELS[roleFilter]} Categories</option>
+              {ROLE_SUBCATEGORIES[roleFilter].map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+          )}
           <input
             type="text"
             className="adm-input adm-search-input"

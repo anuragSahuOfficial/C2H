@@ -26,6 +26,7 @@ function AdminShell({ onBackToUpload, onSwitchPortal }) {
   const [activeModule, setActiveModule] = useState('dashboard')
   const [matchingReqId, setMatchingReqId] = useState('')
   const [candidateRoleFilter, setCandidateRoleFilter] = useState('All')
+  const [candidateCategoryFilter, setCandidateCategoryFilter] = useState('All')
 
   useEffect(() => {
     // Sync any newly uploaded resumes from localStorage when entering Admin
@@ -53,7 +54,13 @@ function AdminShell({ onBackToUpload, onSwitchPortal }) {
       setMatchingReqId(param)
     }
     if (moduleId === 'candidates') {
-      setCandidateRoleFilter(param || 'All')
+      if (param && typeof param === 'object') {
+        setCandidateRoleFilter(param.role || 'All')
+        setCandidateCategoryFilter(param.category || 'All')
+      } else {
+        setCandidateRoleFilter(param || 'All')
+        setCandidateCategoryFilter('All')
+      }
     }
     setActiveModule(moduleId)
   }
@@ -69,8 +76,9 @@ function AdminShell({ onBackToUpload, onSwitchPortal }) {
       case 'candidates':
         return (
           <CandidatesModule
-            key={candidateRoleFilter}
+            key={`${candidateRoleFilter}-${candidateCategoryFilter}`}
             initialRoleFilter={candidateRoleFilter}
+            initialCategoryFilter={candidateCategoryFilter}
           />
         )
       case 'screening':
